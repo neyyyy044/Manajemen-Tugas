@@ -1,0 +1,410 @@
+/* ===== ANIMASI ===== */
+@keyframes muncul {
+    from {
+        opacity: 0;
+        translate: 0 30px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes geser {
+    from {
+        opacity: 0;
+        translate: -30px 0;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes melayang {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -10px;
+    }
+}
+
+.card {
+    animation: muncul 0.7s ease-out both;
+}
+
+.brand {
+    animation: geser 0.6s ease-out both;
+}
+.hero h1 {
+    animation: geser 0.6s 0.15s ease-out both;
+}
+.hero p {
+    animation: geser 0.6s 0.3s ease-out both;
+}
+.line {
+    animation: geser 0.6s 0.45s ease-out both;
+}
+
+.illustration {
+    animation: melayang 4s ease-in-out infinite;
+}
+
+.field {
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        translate 0.2s;
+}
+.field:focus-within {
+    translate: 0 -2px;
+}
+
+.btn {
+    transition:
+        translate 0.2s,
+        box-shadow 0.2s,
+        filter 0.2s;
+}
+.btn:hover {
+    translate: 0 -3px;
+    box-shadow: 0 12px 24px rgba(209, 15, 43, 0.4);
+}
+.btn:active {
+    translate: 0 0;
+}
+.btn span {
+    display: inline-block;
+    transition: translate 0.2s;
+}
+.btn:hover span {
+    translate: 6px 0;
+}
+
+/* matikan animasi untuk pengguna yang memilih mengurangi gerakan
+   (kalau di dalam tag <style> Blade, tulis @@media) */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: "Poppins", sans-serif;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px;
+    background: #f3f3f5;
+}
+
+.auth {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    min-height: 560px;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    column-gap: 40px;
+    padding-right: 38px;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
+}
+.bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero {
+    position: relative;
+    padding: 48px 0 24px 40px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 40px;
+}
+.brand-name {
+    border-left: 1px solid #6b6366;
+    padding: 3px 0 3px 18px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.hero b,
+.brand-name b {
+    color: #ff2a44;
+}
+.hero h1 {
+    font-size: 34px;
+    line-height: 1.27;
+    margin-bottom: 20px;
+}
+.hero p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+.line {
+    width: 54px;
+    height: 4px;
+    border-radius: 4px;
+    background: #c20d25;
+    margin-top: 16px;
+}
+.illustration {
+    width: 310px;
+    max-width: 100%;
+    margin: auto 0 0 25px;
+    overflow: visible;
+}
+
+.card {
+    position: relative;
+    align-self: center;
+    margin: 24px 0;
+    padding: 48px 36px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow:
+        0 4px 0 #c20d25,
+        0 15px 35px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+.card h2 {
+    font-size: 29px;
+    color: #161214;
+    margin-bottom: 10px;
+}
+.sub {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #4a4547;
+    margin-bottom: 30px;
+}
+
+.group {
+    margin-bottom: 18px;
+    text-align: left;
+}
+.field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 50px;
+    padding: 0 14px 0 16px;
+    border: 1px solid #dedcdd;
+    border-radius: 10px;
+    background: #fff;
+}
+.field:focus-within {
+    border-color: #d10f2b;
+    box-shadow: 0 0 0 3px rgba(209, 15, 43, 0.15);
+}
+.icon {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    fill: #161214;
+}
+.field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: 13px;
+    background: transparent;
+}
+.toggle {
+    display: flex;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 2px;
+}
+.toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: #4a4547;
+    stroke-width: 1.8;
+}
+.toggle.show .slash {
+    display: none;
+}
+.error {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #d10f2b;
+}
+.alert {
+    margin: -14px 0 18px;
+    padding: 9px;
+    border-radius: 8px;
+    background: #e8f6ec;
+    color: #1d6b35;
+    font-size: 12px;
+}
+
+.btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    font:
+        600 15px "Poppins",
+        sans-serif;
+    background: linear-gradient(90deg, #a80a1f, #dc102e 65%, #c20d27);
+    box-shadow: 0 8px 18px rgba(209, 15, 43, 0.3);
+}
+.btn:hover {
+    filter: brightness(1.1);
+}
+.btn span {
+    margin-left: 10px;
+}
+.foot {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e6e4e5;
+    font-size: 12.5px;
+    color: #3c3739;
+}
+.foot a {
+    color: #d10f2b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* form registrasi lebih rapat karena field lebih banyak */
+.card:has(.compact) {
+    padding-top: 30px;
+    padding-bottom: 28px;
+}
+.card:has(.compact) .sub {
+    margin-bottom: 20px;
+}
+.compact .group {
+    margin-bottom: 12px;
+}
+.compact .field {
+    height: 46px;
+}
+.card:has(.compact) .foot {
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+@media (max-width: 820px) {
+    body {
+        padding: 16px;
+    }
+    .auth {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0;
+        max-width: 460px;
+        background: #110b0e;
+    }
+    .bg,
+    .illustration,
+    .hero p,
+    .line {
+        display: none;
+    }
+    .hero {
+        padding: 28px 24px 0;
+    }
+    .brand {
+        margin-bottom: 20px;
+    }
+    .hero h1 {
+        font-size: 24px;
+        margin: 0;
+    }
+    .card {
+        margin: 22px 14px 18px;
+        padding: 32px 22px;
+    }
+}
+/* hilangkan garis tepi di gelombang */
+.bg path[fill="none"] {
+    display: none;
+}
+
+/* ===== GRADASI MERAH - HITAM BERGERAK ===== */
+.bg > rect {
+    animation: latar 6s ease-in-out infinite alternate;
+}
+#maroon stop:first-child {
+    animation: marunAtas 6s ease-in-out infinite alternate;
+}
+#maroon stop:last-child {
+    animation: marunBawah 6s ease-in-out infinite alternate;
+}
+#red stop:first-child {
+    animation: merahTengah 5s ease-in-out infinite alternate;
+}
+#red stop:last-child {
+    animation: merahTepi 5s ease-in-out infinite alternate;
+}
+
+@keyframes latar {
+    from {
+        fill: #110b0e;
+    }
+    to {
+        fill: #2b070e;
+    }
+}
+@keyframes marunAtas {
+    from {
+        stop-color: #850a1b;
+    }
+    to {
+        stop-color: #1c080c;
+    }
+}
+@keyframes marunBawah {
+    from {
+        stop-color: #2a070d;
+    }
+    to {
+        stop-color: #a00c22;
+    }
+}
+@keyframes merahTengah {
+    from {
+        stop-color: #f01432;
+    }
+    to {
+        stop-color: #8a0718;
+    }
+}
+@keyframes merahTepi {
+    from {
+        stop-color: #7d0515;
+    }
+    to {
+        stop-color: #17070a;
+    }
+}
