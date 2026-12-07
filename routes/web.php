@@ -18,5 +18,11 @@ Route::middleware('guest')->group(function () {
 // Hanya untuk yang sudah login
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+// Tambahan route Daftar Tugas
+Route::get('/tasks', function () {
+    return view('tasks.daftar_tugas');
+})->name('tasks.index');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
