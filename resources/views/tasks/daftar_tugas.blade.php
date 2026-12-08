@@ -416,82 +416,7 @@
             color: white;
         }
 
-        /* MODAL TAMBAH TUGAS */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            background: rgba(20, 5, 9, .55);
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .modal.show {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 430px;
-            background: white;
-            border-radius: 20px;
-            padding: 28px;
-            box-shadow: 0 15px 40px rgba(0,0,0,.2);
-        }
-
-        .modal-card h3 {
-            margin-bottom: 20px;
-            font-size: 21px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 7px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #e5dfe3;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 13px;
-            outline-color: #bd0028;
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .cancel-btn, .save-btn {
-            padding: 11px 18px;
-            border: none;
-            border-radius: 10px;
-            font-family: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .cancel-btn {
-            background: #f1eff1;
-        }
-
-        .save-btn {
-            color: white;
-            background: #bd0028;
+        a0028;
         }
 
         @media (max-width: 1000px) {
@@ -935,5 +860,8 @@
         updateNumbers();
     }
 </script>
+
+@include('tasks.form_tugas')
+
 </body>
 </html>
