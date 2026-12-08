@@ -562,6 +562,24 @@
                 <input type="text" id="searchInput" placeholder="Cari tugas..." oninput="filterTasks()">
             </div>
 
+            <div class="search-box" style="flex: 0 1 230px;">
+    <span>▾</span>
+    <select id="filterMatkul"
+            style="width: 100%; border: none; outline: none;
+                   background: transparent; font-family: inherit;
+                   font-size: 13px; color: #333; cursor: pointer;">
+        <option value="">Semua Mata Kuliah</option>
+        <option value="Sistem Basis Data">Sistem Basis Data</option>
+        <option value="Pemrograman Web Framework">Pemrograman Web Framework</option>
+        <option value="Sistem Operasi">Sistem Operasi</option>
+        <option value="Interaksi Manusia dan Komputer">Interaksi Manusia dan Komputer</option>
+        <option value="Pemrograman Berorientasi Objek">Pemrograman Berorientasi Objek</option>
+        <option value="Struktur Data">Struktur Data</option>
+        <option value="Matematika Diskrit">Matematika Diskrit</option>
+        <option value="Sistem Digital">Sistem Digital</option>
+    </select>
+</div>
+
             <div class="filters">
                 <button class="filter-btn active" onclick="setFilter('semua', this)">Semua</button>
                 <button class="filter-btn" onclick="setFilter('belum', this)">◯ Belum Selesai</button>
