@@ -1,3 +1,14 @@
+@php
+    // Pakai nama route kalau ada, kalau tidak pakai URL biasa
+    $go = function (array $names, string $fallback) {
+        foreach ($names as $name) {
+            if (\Illuminate\Support\Facades\Route::has($name)) {
+                return route($name);
+            }
+        }
+        return url($fallback);
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -14,61 +25,80 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --red-1: #e0002d;
+            --red-2: #bd0028;
+            --red-3: #a90020;
+            --wine: #26090e;
+            --ink: #171313;
+            --pink-1: #fff0f2;
+            --pink-2: #fdd5da;
+            --pink-3: #f9dfe5;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
-            background: #f3f3f6;
-            color: #171313;
+            background: #fffafa;
+            color: var(--ink);
             min-height: 100vh;
-            padding: 25px;
         }
 
         .app {
             width: 100%;
-            max-width: 1500px;
-            min-height: 850px;
-            margin: auto;
+            min-height: 100vh;
             display: flex;
-            overflow: hidden;
-            border-radius: 28px;
             background: white;
-            box-shadow: 0 15px 45px rgba(0,0,0,.10);
         }
 
-        /* PANEL KIRI */
+        /* ============ SIDEBAR ============ */
         .sidebar {
-            width: 34%;
-            min-width: 300px;
-            position: relative;
+            width: 290px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 50;
             overflow: hidden;
-            padding: 45px 42px;
+            padding: 34px 20px 30px;
             color: white;
-            background: linear-gradient(145deg, #a90020, #19090b 48%, #26090e);
+            background: linear-gradient(160deg, #1a080b, #3d0a14, #7a0a1e, #26090e, #1a080b);
+            background-size: 300% 300%;
+            animation: gradShift 12s ease-in-out infinite;
             display: flex;
             flex-direction: column;
         }
 
-        .circle-top {
+        /* gelombang dekoratif (SVG di dalam sidebar) */
+        .wave {
             position: absolute;
-            width: 290px;
-            height: 290px;
-            border-radius: 50%;
-            background: #c5092b;
-            opacity: .65;
-            top: -120px;
-            left: -100px;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
         }
 
-        .circle-bottom {
-            position: absolute;
-            width: 480px;
-            height: 480px;
-            border-radius: 50%;
-            background: linear-gradient(140deg, #e0002d, #9d001d);
-            bottom: -280px;
-            left: 30px;
+        .wave-top {
+            top: 0;
+            height: 190px;
+            opacity: .9;
         }
 
-        .brand, .hero-content, .illustration, .tagline {
+        .wave-bottom {
+            bottom: 0;
+            height: 380px;
+        }
+
+        @keyframes gradShift {
+            0%   { background-position: 0% 0%; }
+            50%  { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        @keyframes floaty {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        .sidebar > *:not(.wave) {
             position: relative;
             z-index: 1;
         }
@@ -76,83 +106,124 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
+            padding: 0 8px 22px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
         }
 
         .brand-icon {
-            font-size: 43px;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+            background: linear-gradient(135deg, #ff2448, #a90020);
+            box-shadow: 0 6px 14px rgba(0,0,0,.3);
         }
 
         .brand-name {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 700;
             line-height: 1.3;
         }
 
-        .brand-name span {
-            color: #ff3151;
+        .menu {
+            list-style: none;
+            margin-top: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .hero-content {
-            margin-top: 90px;
-        }
-
-        .hero-content h1 {
-            font-size: clamp(42px, 4.2vw, 66px);
-            line-height: 1.1;
-            font-weight: 800;
-            margin-bottom: 25px;
-        }
-
-        .hero-content h1 span {
-            color: #ff2448;
-        }
-
-        .hero-content p {
-            max-width: 330px;
-            color: #e7dfe1;
-            font-size: 16px;
-            line-height: 1.8;
-        }
-
-        .red-line {
-            width: 80px;
-            height: 5px;
-            border-radius: 10px;
-            background: #ff2448;
-            margin: 25px 0;
-        }
-
-        .illustration {
-            margin: auto auto 25px;
-            text-align: center;
-            font-size: 145px;
-            filter: drop-shadow(0 15px 15px rgba(0,0,0,.25));
-        }
-
-        .tagline {
+        .menu a,
+        .menu button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 18px;
+            border: none;
+            border-radius: 14px;
+            background: transparent;
+            color: #f1e4e7;
+            font-family: inherit;
             font-size: 15px;
-            color: #f4dfe3;
-            font-style: italic;
-            margin-top: 10px;
+            font-weight: 500;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
         }
 
-        /* AREA KANAN */
+        .menu .ico {
+            width: 24px;
+            text-align: center;
+            font-size: 19px;
+        }
+
+        .menu a:hover,
+        .menu button:hover {
+            background: rgba(255,255,255,.14);
+            transform: translateX(5px);
+        }
+
+        .menu a:focus-visible,
+        .menu button:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .menu a.active {
+            color: white;
+            font-weight: 600;
+            background: linear-gradient(120deg, #ff2448, #a90024, #e0002d);
+            background-size: 250% 250%;
+            animation: gradShift 6s ease infinite;
+            box-shadow: 0 8px 18px rgba(190,0,35,.35);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            text-align: center;
+        }
+
+        .sidebar-footer .illustration {
+            font-size: 96px;
+            filter: drop-shadow(0 12px 12px rgba(0,0,0,.35));
+            animation: floaty 4s ease-in-out infinite;
+        }
+
+        .sidebar-footer .tagline {
+            margin-top: 8px;
+            font-size: 15px;
+            font-style: italic;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        /* ============ AREA KANAN ============ */
         .main {
             flex: 1;
             min-width: 0;
-            padding: 40px 38px;
+            padding: 28px 34px 34px;
             position: relative;
             background:
-                radial-gradient(circle at 100% 0%, #f9dfe5 0, #f9dfe5 150px, transparent 151px),
-                #fff;
+                radial-gradient(circle at 100% 0%, var(--pink-3) 0, var(--pink-3) 150px, transparent 151px),
+                #fffafa;
         }
 
         .topbar {
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            margin-bottom: 45px;
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .bell {
+            font-size: 20px;
+            cursor: pointer;
         }
 
         .profile {
@@ -169,43 +240,77 @@
             border-radius: 50%;
             display: grid;
             place-items: center;
-            background: #260b10;
+            background: linear-gradient(135deg, #bd0028, #26090e);
             color: white;
             font-size: 19px;
         }
 
-        .page-heading {
+        /* Banner judul dengan gelombang + gradasi */
+        .page-banner {
+            position: relative;
+            overflow: hidden;
             display: flex;
             align-items: center;
             gap: 20px;
-            margin-bottom: 38px;
+            min-height: 150px;
+            padding: 26px 32px;
+            margin-bottom: 28px;
+            border-radius: 22px;
+            background: linear-gradient(100deg, #fdd5da, #fbe3e7, #f7c4cc, #fdd5da);
+            background-size: 300% 300%;
+            animation: gradShift 10s ease-in-out infinite;
+        }
+
+        .page-banner .banner-wave {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            height: 100%;
+            width: 58%;
+            pointer-events: none;
+        }
+
+        .page-banner > *:not(.banner-wave) {
+            position: relative;
+            z-index: 1;
         }
 
         .heading-icon {
-            width: 82px;
-            height: 82px;
-            border-radius: 25px;
-            background: #fff0f2;
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            border-radius: 24px;
+            background: white;
             display: grid;
             place-items: center;
             color: #b90025;
-            font-size: 39px;
-            box-shadow: 0 5px 18px rgba(175,0,35,.08);
+            font-size: 36px;
+            box-shadow: 0 8px 20px rgba(175,0,35,.15);
         }
 
-        .page-heading h2 {
+        .page-banner h2 {
             font-size: clamp(26px, 3vw, 38px);
             font-weight: 800;
         }
 
-        .page-heading h2 span {
+        .page-banner h2 span {
             color: #bd0028;
         }
 
-        .page-heading p {
-            color: #77717a;
+        .page-banner p {
+            color: #6d5a60;
             font-size: 14px;
-            margin-top: 5px;
+            margin-top: 4px;
+        }
+
+        .banner-clip {
+            position: absolute;
+            right: 38px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 78px;
+            z-index: 1;
+            filter: drop-shadow(0 10px 12px rgba(0,0,0,.35));
         }
 
         /* TOOLBAR */
@@ -214,14 +319,16 @@
             align-items: center;
             gap: 13px;
             flex-wrap: wrap;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .add-btn {
             border: none;
             border-radius: 15px;
             padding: 15px 22px;
-            background: linear-gradient(120deg, #e0002d, #a90024);
+            background: linear-gradient(120deg, #e0002d, #a90024, #ff2448);
+            background-size: 250% 250%;
+            animation: gradShift 6s ease infinite;
             color: white;
             font-family: inherit;
             font-size: 14px;
@@ -257,6 +364,7 @@
             outline: none;
             font-family: inherit;
             font-size: 13px;
+            background: transparent;
         }
 
         .filters {
@@ -279,16 +387,20 @@
 
         .filter-btn.active {
             color: white;
-            background: #bd0028;
+            background: linear-gradient(120deg, #d3002b, #a90024, #ff2448);
+            background-size: 250% 250%;
+            animation: gradShift 6s ease infinite;
             border-color: #bd0028;
         }
 
         /* TABEL */
         .table-wrap {
+            position: relative;
             width: 100%;
             overflow-x: auto;
             border: 1px solid #e9e4e8;
             border-radius: 20px;
+            background: white;
         }
 
         table {
@@ -298,7 +410,7 @@
         }
 
         thead {
-            background: #f4f2f5;
+            background: linear-gradient(90deg, #f6eef0, #fbe6ea);
         }
 
         th {
@@ -313,6 +425,10 @@
             border-top: 1px solid #eee9ed;
             font-size: 13px;
             vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #fff7f8;
         }
 
         th:first-child, td:first-child {
@@ -345,20 +461,9 @@
             white-space: nowrap;
         }
 
-        .pending {
-            color: #c00027;
-            background: #ffe2e7;
-        }
-
-        .progress {
-            color: #d87900;
-            background: #fff0d9;
-        }
-
-        .done {
-            color: #168044;
-            background: #dff2e6;
-        }
+        .pending  { color: #c00027; background: #ffe2e7; }
+        .progress { color: #d87900; background: #fff0d9; }
+        .done     { color: #168044; background: #dff2e6; }
 
         .actions {
             display: flex;
@@ -392,6 +497,7 @@
             padding: 18px 20px;
             color: #716b75;
             font-size: 12px;
+            border-top: 1px solid #eee9ed;
         }
 
         .pagination {
@@ -412,132 +518,248 @@
         }
 
         .page-btn.current {
-            background: #bd0028;
+            background: linear-gradient(120deg, #d3002b, #a90024);
             color: white;
         }
 
-        a0028;
+        /* ============ MODAL ============ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(23, 9, 12, .55);
+            z-index: 100;
         }
 
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 28px;
+            border-radius: 22px;
+            background: white;
+            box-shadow: 0 20px 50px rgba(0,0,0,.25);
+        }
+
+        .modal-card h3 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #e5e1e5;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #bd0028;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .cancel-btn, .save-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #f0eff3;
+        }
+
+        .save-btn {
+            color: white;
+            background: linear-gradient(120deg, #e0002d, #a90024);
+        }
+
+        /* ============ RESPONSIF ============ */
         @media (max-width: 1000px) {
-            body {
-                padding: 12px;
-            }
-
             .sidebar {
-                width: 30%;
-                min-width: 230px;
-                padding: 30px 25px;
+                width: 230px;
+                padding: 26px 14px;
             }
 
-            .main {
-                padding: 30px 22px;
-            }
+            .menu a, .menu button { font-size: 14px; padding: 13px 14px; }
 
-            .filters {
-                width: 100%;
-            }
+            .main { padding: 24px 20px; }
 
-            .filter-btn {
-                flex: 1;
-            }
+            .filters { width: 100%; }
+            .filter-btn { flex: 1; }
+            .banner-clip { font-size: 56px; right: 20px; }
         }
 
         @media (max-width: 700px) {
             .app {
                 flex-direction: column;
-                border-radius: 18px;
             }
 
             .sidebar {
+                position: relative;
+                height: auto;
                 width: 100%;
-                min-width: 0;
-                min-height: 300px;
-                padding: 28px;
+                padding: 20px 16px 24px;
             }
 
-            .hero-content {
-                margin-top: 45px;
-            }
+            .wave-bottom { height: 180px; }
 
-            .hero-content h1 {
-                font-size: 42px;
-            }
-
-            .illustration {
-                position: absolute;
-                right: 20px;
-                bottom: 15px;
-                font-size: 85px;
-            }
-
-            .tagline {
-                max-width: 180px;
-            }
-
-            .main {
-                padding: 25px 16px;
-            }
-
-            .topbar {
-                margin-bottom: 28px;
-            }
-
-            .page-heading {
-                gap: 12px;
-            }
-
-            .heading-icon {
-                width: 60px;
-                height: 60px;
-                font-size: 29px;
-            }
-
-            .toolbar {
-                align-items: stretch;
-            }
-
-            .add-btn, .search-box {
-                width: 100%;
-            }
-
-            .filters {
+            .menu {
+                flex-direction: row;
                 overflow-x: auto;
+                margin-top: 16px;
             }
+
+            .menu li { flex-shrink: 0; }
+
+            .menu a, .menu button {
+                white-space: nowrap;
+                padding: 10px 14px;
+            }
+
+            .sidebar-footer { display: none; }
+
+            .main { padding: 20px 14px; }
+
+            .page-banner { padding: 20px; }
+            .banner-clip { display: none; }
+            .heading-icon { width: 58px; height: 58px; font-size: 28px; }
+
+            .toolbar { align-items: stretch; }
+            .add-btn, .search-box { width: 100%; }
+            .filters { overflow-x: auto; }
         }
     </style>
+
+    <!-- Transisi & animasi halaman (public/css/style.css) -->
+    <link rel="stylesheet" href="{{ asset('css/transisi.css') }}">
 </head>
 
 <body>
 <div class="app">
 
-    <!-- PANEL KIRI -->
+    <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
-        <div class="circle-top"></div>
-        <div class="circle-bottom"></div>
+
+        <!-- Gelombang atas (bergerak) -->
+        <svg class="wave wave-top" viewBox="0 0 250 190" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e0002d">
+                        <animate attributeName="stop-color" values="#e0002d;#ff2448;#a90020;#e0002d" dur="8s" repeatCount="indefinite"/>
+                    </stop>
+                    <stop offset="100%" stop-color="#5a0a1a" stop-opacity=".2"/>
+                </linearGradient>
+            </defs>
+            <path fill="url(#gTop)" d="M0 0H250V40C200 30 170 80 120 100C80 116 40 100 0 150Z">
+                <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline"
+                    keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                    values="M0 0H250V40C200 30 170 80 120 100C80 116 40 100 0 150Z;
+                            M0 0H250V70C210 90 170 50 120 80C80 105 40 140 0 120Z;
+                            M0 0H250V40C200 30 170 80 120 100C80 116 40 100 0 150Z"/>
+            </path>
+        </svg>
+
+        <!-- Gelombang bawah (dua lapis, bergerak) -->
+        <svg class="wave wave-bottom" viewBox="0 0 250 380" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="gW1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7a0a1e">
+                        <animate attributeName="stop-color" values="#7a0a1e;#a90020;#5a0a1a;#7a0a1e" dur="9s" repeatCount="indefinite"/>
+                    </stop>
+                    <stop offset="100%" stop-color="#d3002b"/>
+                </linearGradient>
+                <linearGradient id="gW2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff2448" stop-opacity=".9">
+                        <animate attributeName="stop-color" values="#ff2448;#e0002d;#ff5a73;#ff2448" dur="6s" repeatCount="indefinite"/>
+                    </stop>
+                    <stop offset="100%" stop-color="#a90020">
+                        <animate attributeName="stop-color" values="#a90020;#7a0a1e;#c5092b;#a90020" dur="7s" repeatCount="indefinite"/>
+                    </stop>
+                </linearGradient>
+            </defs>
+
+            <path fill="url(#gW1)" opacity=".8" d="M-30 170C30 120 90 110 150 150C200 182 240 200 290 160V380H-30Z">
+                <animate attributeName="d" dur="8s" repeatCount="indefinite" calcMode="spline"
+                    keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                    values="M-30 170C30 120 90 110 150 150C200 182 240 200 290 160V380H-30Z;
+                            M-30 150C30 200 90 200 150 160C200 130 240 120 290 170V380H-30Z;
+                            M-30 170C30 120 90 110 150 150C200 182 240 200 290 160V380H-30Z"/>
+            </path>
+
+            <path fill="url(#gW2)" d="M-30 240C40 190 100 220 160 250C210 275 250 260 290 230V380H-30Z">
+                <animate attributeName="d" dur="6s" repeatCount="indefinite" calcMode="spline"
+                    keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                    values="M-30 240C40 190 100 220 160 250C210 275 250 260 290 230V380H-30Z;
+                            M-30 220C40 270 100 260 160 230C210 205 250 215 290 255V380H-30Z;
+                            M-30 240C40 190 100 220 160 250C210 275 250 260 290 230V380H-30Z"/>
+            </path>
+        </svg>
 
         <div class="brand">
-            <div class="brand-icon">☑</div>
-            <div class="brand-name">
-                Manajemen<br>
-                <span>Tugas</span>
-            </div>
+            <div class="brand-icon">✔</div>
+            <div class="brand-name">Manajemen<br>Tugas</div>
         </div>
 
-        <div class="hero-content">
-            <h1>Daftar<br><span>Tugas</span></h1>
-            <p>Kelola semua tugasmu dengan mudah dan teratur.</p>
-            <div class="red-line"></div>
-        </div>
+        <!-- Sesuaikan URL di bawah dengan route di web.php milik Anda -->
+        <ul class="menu">
+            <li><a href="{{ $go(['dashboard','home'], '/dashboard') }}"><span class="ico">⌂</span> Dashboard</a></li>
+            <li><a href="{{ $go(['tasks.index','tugas.index','tasks'], '/tasks') }}" class="active"><span class="ico">▤</span> Tugas Saya</a></li>
+            <li><a href="#" onclick="openModal(); return false;"><span class="ico">＋</span> Tambah Tugas</a></li>
+            <li><a href="{{ $go(['kalender','calendar','kalender.index','calendar.index'], '/kalender') }}"><span class="ico">▦</span> Kalender</a></li>
+            <li><a href="{{ $go(['pengaturan','settings','pengaturan.index','settings.index'], '/pengaturan') }}"><span class="ico">⚙</span> Pengaturan</a></li>
+            <li>
+                <form method="POST" action="{{ $go(['logout'], '/logout') }}">
+                    @csrf
+                    <button type="submit"><span class="ico">⇥</span> Logout</button>
+                </form>
+            </li>
+        </ul>
 
-        <div class="illustration">📋</div>
-        <div class="tagline">Atur Tugas, Capai Tujuan!</div>
+        <div class="sidebar-footer">
+            <div class="illustration">📋</div>
+            <div class="tagline">Kelola tugasmu<br>dengan mudah!</div>
+        </div>
     </aside>
 
-    <!-- AREA KANAN -->
+    <!-- ============ AREA KANAN ============ -->
     <main class="main">
 
         <div class="topbar">
+            <span class="bell">🔔</span>
             <div class="profile">
                 <div class="avatar">Z</div>
                 <span>Zahra</span>
@@ -545,12 +767,43 @@
             </div>
         </div>
 
-        <div class="page-heading">
+        <!-- Banner judul bergelombang -->
+        <div class="page-banner">
+            <svg class="banner-wave" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="gB1" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#e0002d" stop-opacity=".25"/>
+                        <stop offset="100%" stop-color="#b30026">
+                            <animate attributeName="stop-color" values="#b30026;#ff2448;#8a001c;#b30026" dur="8s" repeatCount="indefinite"/>
+                        </stop>
+                    </linearGradient>
+                    <linearGradient id="gB2" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#7a0a1e"/>
+                        <stop offset="100%" stop-color="#26090e"/>
+                    </linearGradient>
+                </defs>
+                <path fill="url(#gB1)" d="M0 150C60 60 140 10 260 20C380 30 420 80 600 40V150Z">
+                    <animate attributeName="d" dur="7s" repeatCount="indefinite" calcMode="spline"
+                        keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                        values="M0 150C60 60 140 10 260 20C380 30 420 80 600 40V150Z;
+                                M0 150C60 100 140 50 260 60C380 70 420 20 600 70V150Z;
+                                M0 150C60 60 140 10 260 20C380 30 420 80 600 40V150Z"/>
+                </path>
+                <path fill="url(#gB2)" d="M200 150C260 90 330 70 420 80C500 90 550 60 600 70V150Z">
+                    <animate attributeName="d" dur="5s" repeatCount="indefinite" calcMode="spline"
+                        keyTimes="0;0.5;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                        values="M200 150C260 90 330 70 420 80C500 90 550 60 600 70V150Z;
+                                M200 150C260 110 330 100 420 60C500 40 550 90 600 50V150Z;
+                                M200 150C260 90 330 70 420 80C500 90 550 60 600 70V150Z"/>
+                </path>
+            </svg>
+
             <div class="heading-icon">✓</div>
             <div>
                 <h2>Daftar <span>Tugas</span></h2>
                 <p>Kelola dan pantau tugas-tugasmu di sini.</p>
             </div>
+            <div class="banner-clip">📋</div>
         </div>
 
         <!-- TOMBOL, PENCARIAN, FILTER -->
@@ -583,7 +836,7 @@
                 </thead>
 
                 <tbody id="taskTable">
-                    <tr data-status="belum">
+                    <tr data-status="belum" data-deadline="2026-12-10">
                         <td>1</td>
                         <td>
                             <div class="task-title">Membuat laporan praktikum Database</div>
@@ -599,7 +852,7 @@
                         </td>
                     </tr>
 
-                    <tr data-status="proses">
+                    <tr data-status="proses" data-deadline="2026-12-12">
                         <td>2</td>
                         <td>
                             <div class="task-title">Belajar materi Pemrograman Web</div>
@@ -615,7 +868,7 @@
                         </td>
                     </tr>
 
-                    <tr data-status="selesai">
+                    <tr data-status="selesai" data-deadline="2026-12-14">
                         <td>3</td>
                         <td>
                             <div class="task-title">Mengerjakan tugas Algoritma</div>
@@ -631,7 +884,7 @@
                         </td>
                     </tr>
 
-                    <tr data-status="belum">
+                    <tr data-status="belum" data-deadline="2026-12-16">
                         <td>4</td>
                         <td>
                             <div class="task-title">Persiapan presentasi</div>
@@ -650,7 +903,7 @@
             </table>
 
             <div class="table-footer">
-                <span id="taskCount">Menampilkan 1–4 dari 4 tugas</span>
+                <span id="taskCount">Menampilkan 4 dari 4 tugas</span>
                 <div class="pagination">
                     <button class="page-btn">‹</button>
                     <button class="page-btn current">1</button>
@@ -700,6 +953,39 @@
 </div>
 
 <script>
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('svg').forEach(svg => svg.pauseAnimations && svg.pauseAnimations());
+    }
+
+
+    /* ===== Transisi perpindahan halaman ===== */
+    (function () {
+        const hasViewTransition = 'CSSViewTransitionRule' in window;
+
+        // kembali dari tombol Back: pastikan halaman tidak tertinggal transparan
+        window.addEventListener('pageshow', () => document.body.classList.remove('page-leaving'));
+
+        if (hasViewTransition) return; // browser sudah menganimasikan sendiri
+
+        document.addEventListener('click', function (e) {
+            const link = e.target.closest('a[href]');
+            if (!link || e.defaultPrevented) return;
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            if (link.target === '_blank' || link.hasAttribute('download')) return;
+
+            const raw = link.getAttribute('href');
+            if (!raw || raw.startsWith('#') || raw.startsWith('javascript:')) return;
+
+            const url = new URL(link.href, location.href);
+            if (url.origin !== location.origin) return;
+            if (url.pathname === location.pathname && url.search === location.search) return;
+
+            e.preventDefault();
+            document.body.classList.add('page-leaving');
+            setTimeout(() => { location.href = link.href; }, 280);
+        });
+    })();
+
     let currentFilter = 'semua';
     let editingRow = null;
 
@@ -734,10 +1020,9 @@
         });
 
         const visibleRows = rows.filter(row => row.style.display !== 'none');
-        const total = rows.length;
 
         document.getElementById('taskCount').textContent =
-            `Menampilkan ${visibleRows.length} dari ${total} tugas`;
+            `Menampilkan ${visibleRows.length} dari ${rows.length} tugas`;
     }
 
     document.getElementById('taskForm').addEventListener('submit', function(event) {
@@ -757,6 +1042,7 @@
 
         if (editingRow) {
             editingRow.dataset.status = status;
+            editingRow.dataset.deadline = deadlineValue;
             editingRow.cells[1].innerHTML = `
                 <div class="task-title">${escapeHTML(title)}</div>
                 <div class="task-description">${escapeHTML(description)}</div>
@@ -766,6 +1052,7 @@
         } else {
             const row = document.createElement('tr');
             row.dataset.status = status;
+            row.dataset.deadline = deadlineValue;
             row.innerHTML = `
                 <td></td>
                 <td>
@@ -809,12 +1096,9 @@
         document.getElementById('taskDescription').value =
             editingRow.querySelector('.task-description').textContent;
 
-        const rawDate = editingRow.cells[2].textContent.replace('▦', '').trim();
-        const parsedDate = new Date(rawDate);
-        if (!isNaN(parsedDate)) {
-            document.getElementById('taskDeadline').value =
-                parsedDate.toISOString().slice(0, 10);
-        }
+        // Tanggal diambil dari data-deadline (format YYYY-MM-DD),
+        // karena teks "10 Des 2026" tidak bisa dibaca oleh new Date()
+        document.getElementById('taskDeadline').value = editingRow.dataset.deadline || '';
 
         document.getElementById('taskStatus').value = editingRow.dataset.status;
         document.getElementById('taskModal').classList.add('show');
@@ -822,8 +1106,12 @@
 
     function deleteTask(button) {
         if (confirm('Yakin ingin menghapus tugas ini?')) {
-            button.closest('tr').remove();
-            filterTasks();
+            const row = button.closest('tr');
+            row.classList.add('row-removing');
+            setTimeout(() => {
+                row.remove();
+                filterTasks();
+            }, 300);
         }
     }
 

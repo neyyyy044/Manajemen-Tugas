@@ -1,0 +1,170 @@
+/* =========================================================
+   style.css  —  transisi & animasi
+   Taruh di: public/css/style.css
+   Pasang di <head> SETIAP halaman (setelah CSS lain):
+   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+   ========================================================= */
+
+/* ============ TRANSISI HALAMAN ============ */
+/* Chrome/Edge/Safari baru: sidebar diam, isi halaman meluncur */
+@view-transition {
+    navigation: auto;
+}
+
+.sidebar {
+    view-transition-name: sidebar;
+}
+.main {
+    view-transition-name: main;
+}
+
+::view-transition-group(sidebar) {
+    animation-duration: 0s;
+}
+::view-transition-old(main) {
+    animation: vtOut 0.28s ease both;
+}
+::view-transition-new(main) {
+    animation: vtIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vtOut {
+    to {
+        opacity: 0;
+        transform: translateX(-26px);
+    }
+}
+@keyframes vtIn {
+    from {
+        opacity: 0;
+        transform: translateX(34px);
+    }
+}
+
+/* Browser lain: isi halaman masuk dengan fade + slide, keluar dengan fade */
+@supports not (view-transition-name: none) {
+    .main {
+        animation: pageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@keyframes pageIn {
+    from {
+        opacity: 0;
+        transform: translateX(34px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.main {
+    transition:
+        opacity 0.28s ease,
+        transform 0.28s ease;
+}
+
+body.page-leaving .main {
+    opacity: 0;
+    transform: translateX(-26px);
+}
+
+/* ============ TRANSISI DI DALAM HALAMAN ============ */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* baris tabel muncul berurutan (juga saat difilter / ditambah) */
+#taskTable tr td {
+    animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#taskTable tr:nth-child(1) td {
+    animation-delay: 0.05s;
+}
+#taskTable tr:nth-child(2) td {
+    animation-delay: 0.12s;
+}
+#taskTable tr:nth-child(3) td {
+    animation-delay: 0.19s;
+}
+#taskTable tr:nth-child(4) td {
+    animation-delay: 0.26s;
+}
+#taskTable tr:nth-child(5) td {
+    animation-delay: 0.33s;
+}
+#taskTable tr:nth-child(n + 6) td {
+    animation-delay: 0.4s;
+}
+
+/* baris dihapus memudar dulu */
+#taskTable tr.row-removing td {
+    animation: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* modal tambah / edit */
+.modal.show {
+    animation: fadeIn 0.25s ease both;
+}
+.modal.show .modal-card {
+    animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* hover kartu & tombol lebih halus */
+.action-btn,
+.page-btn,
+.filter-btn,
+.add-btn {
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+.filter-btn:hover,
+.page-btn:hover {
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
