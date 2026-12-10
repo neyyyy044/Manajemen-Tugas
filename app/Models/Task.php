@@ -12,6 +12,7 @@ class Task extends Model
         'description',
         'is_done',
         'due_date',
+        'matkul',
     ];
 
     protected $casts = [
@@ -22,5 +23,10 @@ class Task extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function getDeadlineAttribute()
+    {
+        return $this->due_date;
     }
 }
