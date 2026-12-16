@@ -22,6 +22,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'avatar',
+        'theme',
+        'default_sort',
+        'default_filter',
+        'per_page',
+        'reminder_enabled',
+        'reminder_days',
     ];
 
     /**
@@ -44,11 +51,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'reminder_enabled' => 'boolean',
         ];
     }
 
     public function tasks()
     {
         return $this->hasMany(Task::class);
+    }
+
+    // URL foto profil (null kalau belum upload)
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar ? asset('storage/' . $this->avatar) : null;
     }
 }
