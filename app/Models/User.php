@@ -65,4 +65,21 @@ class User extends Authenticatable
     {
         return $this->avatar ? asset('storage/' . $this->avatar) : null;
     }
+
+        public function dueSoonTasks()
+    {
+        if (! $this->reminder_enabled) {
+            return collect();
+        }
+
+        $batas = today()->addDays((int) ($this->reminder_days ?? 3))->toDateString();
+
+        return $this->tasks()
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<=', $batas)
+            ->orderBy('due_date')
+            ->get()
+            ->reject(fn ($t) => in_array(strtolower((string) $t->status), ['selesai', 'done', 'completed']) || $t->is_completed)
+            ->values();
+    }
 }

@@ -36,9 +36,28 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .head-left h1 { font-size: 28px; }
 .head-left p { color: var(--muted); }
 .user { display: flex; align-items: center; gap: 14px; }
+
+/* ===== NOTIFIKASI (LONCENG) ===== */
+header { position: relative !important; z-index: 9000 !important; }
+
+/* notifikasi yang muncul sendiri di pojok kanan atas */
+.toast { position: fixed; top: 20px; right: 20px; z-index: 9500; display: flex; align-items: flex-start; gap: 12px; width: 320px; max-width: calc(100vw - 40px); padding: 16px; border-radius: 14px; background: var(--box); border: 1px solid var(--line); border-left: 5px solid #c10f29; box-shadow: 0 14px 35px rgba(0,0,0,.35); animation: toastMasuk .4s ease-out both; }
+.toast[hidden] { display: none; }
+.toast a { flex: 1; min-width: 0; }
+.toast a span { display: block; color: var(--muted); font-size: 13px; }
+.toast button { border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+@keyframes toastMasuk { from { opacity: 0; translate: 110% 0; } to { opacity: 1; translate: 0 0; } }
 .bell { position: relative; margin-right: 12px; }
-.bell .i { width: 30px; height: 30px; }
+.bell[open]::after { content: ''; position: absolute; right: 8px; top: 38px; z-index: 101; width: 12px; height: 12px; background: var(--box); border-top: 1px solid var(--line); border-left: 1px solid var(--line); rotate: 45deg; }
+.bell summary { display: block; list-style: none; cursor: pointer; }
+.bell summary::-webkit-details-marker { display: none; }
+.bell .i { display: block; width: 30px; height: 30px; }
 .bell em { position: absolute; top: -7px; right: -7px; min-width: 20px; border-radius: 20px; background: #c10f29; color: #fff; font: 600 11px/20px 'Poppins'; text-align: center; }
+.notif { position: absolute; right: 0; top: 44px; z-index: 100; width: 280px; max-height: 320px; overflow-y: auto; padding: 14px; border-radius: 14px; background: var(--box); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.notif a { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.notif a:last-child { border-bottom: 0; }
+.notif small, .notif p { display: block; color: var(--muted); }
+
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: #980b20; display: grid; place-items: center; overflow: hidden; }
 .avatar svg { width: 28px; fill: #fff; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -63,7 +82,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
     nav { flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
     .menu { width: auto; padding: 9px 12px; gap: 8px; font-size: 13px; }
     main { padding: 16px; }
-    .user b, .bell { display: none; }
+    .user b { display: none; }
 }
 @@media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -88,7 +107,6 @@ header { display: flex; justify-content: space-between; align-items: center; gap
         <nav>
             <a class="menu {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg> Dashboard</a>
             <a class="menu {{ request()->routeIs('tasks.index', 'tasks.show', 'tasks.edit') ? 'active' : '' }}" href="{{ Route::has('tasks.index') ? route('tasks.index') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4"/></svg> Tugas Saya</a>
-            <a class="menu" href="{{ route('tasks.index', ['tambah' => 1]) }}" onclick="if (typeof openModal === 'function') { openModal(); return false; }"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg> Tambah Tugas</a>
             <a class="menu {{ request()->routeIs('calendar') ? 'active' : '' }}" href="{{ Route::has('calendar') ? route('calendar') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1"/></svg> Kalender</a>
             <a class="menu {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ Route::has('settings.index') ? route('settings.index') : '#' }}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Pengaturan</a>
             <form method="POST" action="{{ route('logout') }}">
@@ -114,7 +132,22 @@ header { display: flex; justify-content: space-between; align-items: center; gap
                 @endif
             </div>
             <div class="user">
-                <span class="bell"><svg class="i" viewBox="0 0 24 24"><path d="M6 17v-7a6 6 0 0 1 12 0v7l2 1H4zM10 21h4"/></svg>@if (isset($hariIni) && $hariIni > 0)<em>{{ $hariIni }}</em>@endif</span>
+                @php $notif = auth()->user()?->dueSoonTasks() ?? collect(); @endphp
+                <details class="bell">
+                    <summary aria-label="Notifikasi"><svg class="i" viewBox="0 0 24 24"><path d="M6 17v-7a6 6 0 0 1 12 0v7l2 1H4zM10 21h4"/></svg>@if ($notif->isNotEmpty())<em>{{ $notif->count() }}</em>@endif</summary>
+                    <div class="notif">
+                        <strong>Pengingat Deadline</strong>
+                        @forelse ($notif as $n)
+                            @php $tgl = \Carbon\Carbon::parse($n->due_date); @endphp
+                            <a href="{{ route('tasks.index') }}">
+                                {{ $n->title }}
+                                <small>{{ $tgl->lt(today()) ? 'Terlambat' : ($tgl->isToday() ? 'Hari ini' : 'Deadline') }} · {{ $tgl->format('d/m/Y') }}</small>
+                            </a>
+                        @empty
+                            <p>{{ auth()->user()?->reminder_enabled ? 'Tidak ada tugas mendekati deadline.' : 'Pengingat sedang dimatikan.' }}</p>
+                        @endforelse
+                    </div>
+                </details>
                 <span class="avatar">
                     @if (auth()->user()?->avatar_url)
                         <img src="{{ auth()->user()->avatar_url }}" alt="Foto profil">
@@ -129,6 +162,19 @@ header { display: flex; justify-content: space-between; align-items: center; gap
         @yield('content')
     </main>
 </div>
+
+@if ($notif->isNotEmpty())
+    <div class="toast" id="toast" role="status" data-kunci="toast-{{ auth()->id() }}-{{ $notif->pluck('id')->implode('-') }}" hidden>
+        <a href="{{ route('tasks.index') }}">
+            <strong>⏰ Pengingat Deadline</strong>
+            <span>{{ $notif->first()->title }} · {{ \Carbon\Carbon::parse($notif->first()->due_date)->format('d/m/Y') }}</span>
+            @if ($notif->count() > 1)
+                <span>dan {{ $notif->count() - 1 }} tugas lainnya</span>
+            @endif
+        </a>
+        <button type="button" aria-label="Tutup notifikasi" onclick="this.parentElement.hidden = true">&times;</button>
+    </div>
+@endif
 
 <script>
 // gelombang mengalir (sidebar + banner)
@@ -152,6 +198,24 @@ header { display: flex; justify-content: space-between; align-items: center; gap
     }
     requestAnimationFrame(gerak);
 })();
+
+// munculkan notifikasi sekali per sesi, hilang sendiri setelah 8 detik
+(() => {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    try {
+        if (sessionStorage.getItem(toast.dataset.kunci)) return;
+        sessionStorage.setItem(toast.dataset.kunci, '1');
+    } catch (e) {}
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 8000);
+})();
+
+// tutup notifikasi kalau klik di luar lonceng
+document.addEventListener('click', e => {
+    const bell = document.querySelector('.bell');
+    if (bell && !bell.contains(e.target)) bell.open = false;
+});
 </script>
 @stack('scripts')
 </body>
