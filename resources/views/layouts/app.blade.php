@@ -58,6 +58,24 @@ header { position: relative !important; z-index: 9000 !important; }
 .notif a:last-child { border-bottom: 0; }
 .notif small, .notif p { display: block; color: var(--muted); }
 
+/* ===== MENU AKUN ===== */
+.akun { position: relative; }
+.akun summary { display: flex; align-items: center; gap: 14px; list-style: none; cursor: pointer; }
+.akun summary::-webkit-details-marker { display: none; }
+.akun-menu { position: absolute; right: 0; top: 60px; z-index: 100; width: 240px; padding: 14px; border-radius: 14px; background: var(--box); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.akun-menu small { display: block; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
+.akun-menu a, .akun-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.akun-menu a:hover, .akun-menu button:hover { background: var(--soft); }
+.akun-menu .keluar { color: #e0002d; }
+
+/* buka dan tutup menu dengan halus */
+.akun[open] .akun-menu, .bell[open] .notif, .bell[open]::after { animation: menuMasuk .25s cubic-bezier(.2,.8,.2,1) both; }
+.akun.menutup .akun-menu, .bell.menutup .notif, .bell.menutup::after { animation: menuKeluar .18s ease-in both; }
+.akun-menu a, .akun-menu button { transition: background-color .2s, translate .2s; }
+.akun-menu a:hover, .akun-menu button:hover { translate: 3px 0; }
+@keyframes menuMasuk  { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes menuKeluar { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -10px; } }
+
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: #980b20; display: grid; place-items: center; overflow: hidden; }
 .avatar svg { width: 28px; fill: #fff; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -108,14 +126,9 @@ header { position: relative !important; z-index: 9000 !important; }
             <a class="menu {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg> Dashboard</a>
             <a class="menu {{ request()->routeIs('tasks.index', 'tasks.show', 'tasks.edit') ? 'active' : '' }}" href="{{ Route::has('tasks.index') ? route('tasks.index') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4"/></svg> Tugas Saya</a>
             <a class="menu {{ request()->routeIs('calendar') ? 'active' : '' }}" href="{{ Route::has('calendar') ? route('calendar') : '#' }}"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1"/></svg> Kalender</a>
-            <a class="menu {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ Route::has('settings.index') ? route('settings.index') : '#' }}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Pengaturan</a>
             @if (auth()->user()?->is_admin && Route::has('admin.index'))
                 <a class="menu {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.index') }}"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Admin</a>
             @endif
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="menu"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12M17 8l4 4-4 4"/></svg> Logout</button>
-            </form>
         </nav>
         <div class="side-foot"><svg class="art float" viewBox="0 0 200 180" aria-hidden="true">
 <g transform="rotate(8 80 90)"><rect x="28" y="24" width="106" height="140" rx="12" fill="#b30d26"/><rect x="38" y="36" width="86" height="116" rx="6" fill="#fdf0f2"/><rect x="58" y="14" width="46" height="24" rx="6" fill="#c8102e"/>
@@ -151,6 +164,8 @@ header { position: relative !important; z-index: 9000 !important; }
                         @endforelse
                     </div>
                 </details>
+                <details class="akun">
+                <summary aria-label="Menu akun">
                 <span class="avatar">
                     @if (auth()->user()?->avatar_url)
                         <img src="{{ auth()->user()->avatar_url }}" alt="Foto profil">
@@ -159,6 +174,17 @@ header { position: relative !important; z-index: 9000 !important; }
                     @endif
                 </span>
                 <b>{{ auth()->user()->name ?? 'Pengguna' }}</b>
+                </summary>
+                <div class="akun-menu">
+                    <strong>{{ auth()->user()->name ?? 'Pengguna' }}</strong>
+                    <small>{{ auth()->user()->email }}</small>
+                    <a href="{{ Route::has('settings.index') ? route('settings.index') : '#' }}"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Pengaturan</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="keluar"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12M17 8l4 4-4 4"/></svg> Logout</button>
+                    </form>
+                </div>
+                </details>
             </div>
         </header>
 
@@ -214,10 +240,21 @@ header { position: relative !important; z-index: 9000 !important; }
     setTimeout(() => { toast.hidden = true; }, 8000);
 })();
 
-// tutup notifikasi kalau klik di luar lonceng
+// tutup lonceng dan menu akun (dengan animasi), termasuk saat klik di luarnya
+function tutupMenu(d) {
+    if (!d.open || d.classList.contains('menutup')) return;
+    d.classList.add('menutup');
+    setTimeout(() => { d.open = false; d.classList.remove('menutup'); }, 180);
+}
 document.addEventListener('click', e => {
-    const bell = document.querySelector('.bell');
-    if (bell && !bell.contains(e.target)) bell.open = false;
+    document.querySelectorAll('.bell, .akun').forEach(d => {
+        if (!d.contains(e.target)) {
+            tutupMenu(d);
+        } else if (d.open && e.target.closest('summary')) {
+            e.preventDefault();
+            tutupMenu(d);
+        }
+    });
 });
 </script>
 @stack('scripts')
