@@ -10,6 +10,11 @@ class DashboardController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
+
+        if ($user->is_admin) {
+            return redirect()->route('admin.index');
+        }
+
         $tasks   = $user->tasks()->latest()->get();
         $dueSoon = $user->dueSoonTasks();
 
